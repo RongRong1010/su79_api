@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Headphone Store Admin Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<style>
+    body { background-color: #F4F6F8; }
+    .sidebar { background-color: #fa0bb6; min-height: 100vh; }
+    .sidebar a { color: #fff; text-decoration: none; display: flex; align-items: center; padding: 0.75rem 1rem; transition: 0.3s; }
+    .sidebar a:hover, .sidebar a.active { background-color: #FF6F00; color: #fff; }
+    .sidebar i { margin-right: 0.75rem; }
+    .brand { text-align: center; padding: 1rem; border-bottom: 1px solid #f5f0f4; }
+    .brand i { font-size: 2rem; color: #ffffff; margin-bottom: 0.25rem; }
+    .topbar { background-color: #fff; padding: 0.5rem 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .card { border-radius: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar flex-shrink-0 p-0">
+        <div class="brand">
+            <i class="fas fa-headphones-alt"></i>
+            <div>Headphone Store</div>
+        </div>
+        <a href="/admin" class="{% if request.path == '/admin' %}active{% endif %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/products" class="{% if request.path == '/products' %}active{% endif %}"><i class="fas fa-box"></i> Product</a>
+
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow-1">
+        <!-- Topbar -->
+        <div class="topbar">
+            <form class="d-flex w-50">
+                <input class="form-control me-2" type="search" placeholder="Search..." aria-label="Search">
+                <button class="btn btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-bell me-3"></i>
+                <img src="../../static/img/Profile.svg" class="rounded-circle" width="35" alt="User">
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid p-4">
+            <div class="row mb-4">
+                <!-- Stats Cards -->
+                <div class="col-md-3">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Total Sales</h5>
+                            <h3>$12,345</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Orders</h5>
+                            <h3>234</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Products</h5>
+                            <h3>56</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Users</h5>
+                            <h3>123</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Sales Chart</h5>
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow p-3">
+                        <div class="card-body">
+                            <h5>Top Products</h5>
+                            <canvas id="topProductsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% block admin_content %}{% endblock %}
+
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx1 = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: ['Jan','Feb','Mar','Apr','May'],
+            datasets: [{label: 'Sales', data: [1200,1500,1300,1700,1800], borderColor:'#FF6F00', backgroundColor:'rgba(255,111,0,0.2)'}]
+        }
+    });
+
+    const ctx2 = document.getElementById('topProductsChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['Headphone A','Headphone B','Headphone C'],
+            datasets: [{data:[30,50,20], backgroundColor:['#FF6F00','#FFB74D','#FFE0B2']}]
+        }
+    });
+</script>
+
+</body>
+</html>

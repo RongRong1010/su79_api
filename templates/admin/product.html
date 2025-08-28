@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Headphone Store Admin Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+    body { background-color: #F4F6F8; }
+    .sidebar { background-color: #fa0bb6; min-height: 100vh; }
+    .sidebar a { color: #fff; text-decoration: none; display: flex; align-items: center; padding: 0.75rem 1rem; transition: 0.3s; }
+    .sidebar a:hover, .sidebar a.active { background-color: #FF6F00; color: #fff; }
+    .sidebar i { margin-right: 0.75rem; }
+    .brand { text-align: center; padding: 1rem; border-bottom: 1px solid #f5f0f4; }
+    .brand i { font-size: 2rem; color: #ffffff; margin-bottom: 0.25rem; }
+    .topbar { background-color: #fff; padding: 0.5rem 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .card { border-radius: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar flex-shrink-0 p-0">
+        <div class="brand">
+            <i class="fas fa-headphones-alt"></i>
+            <div>Headphone Store</div>
+        </div>
+        <a href="/admin" class="{% if request.path == '/admin' %}active{% endif %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/products" class="{% if request.path == '/products' %}active{% endif %}"><i class="fas fa-box"></i> Product</a>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow-1">
+        <!-- Topbar -->
+        <div class="topbar">
+            <form class="d-flex w-50">
+                <input class="form-control me-2" type="search" placeholder="Search..." aria-label="Search">
+                <button class="btn btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-bell me-3"></i>
+                <img src="../../static/img/Profile.svg" class="rounded-circle" width="35" alt="User">
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid p-4">
+
+           {% block admin_content %}
+<!-- Products App -->
+<div id="app_product" class="py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-pink-600">Products</h2>
+    <button @click="showAddModal" class="btn" style="background:#f783ac; color:white;">
+      <i class="fas fa-plus me-1"></i> Add Product
+    </button>
+  </div>
+
+ <div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover table-bordered align-middle mb-0 text-center">
+    <thead style="background-color:#f783ac; color:white;">
+      <tr>
+        <th class="text-center">ID</th>
+        <th class="text-center">Name</th>
+        <th class="text-center">Category</th>
+        <th class="text-center">Price</th>
+        <th class="text-center">Image</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="product in products" :key="product.id">
+        <td class="align-middle">[[ product.id ]]</td>
+        <td class="align-middle">[[ product.name ]]</td>
+        <td class="align-middle">
+          <span class="badge" style="background-color:#ffb6c1; color:white;">[[ product.category ]]</span>
+        </td>
+        <td class="align-middle">$[[ product.price ]]</td>
+        <td class="align-middle">
+          <img
+            :src="product.image ? '/static/uploads/' + product.image : ''"
+            alt="image"
+            class="img-thumbnail"
+            style="width:80px; height:60px; object-fit:cover;"
+          >
+        </td>
+        <td class="align-middle">
+          <button class="btn btn-sm" style="background:#ff69b4; color:white; margin-right:5px;" @click="showEditModal(product)">
+            <i class="fas fa-edit"></i> Edit
+          </button>
+          <button class="btn btn-sm" style="background:#ff0000; color:white;" @click="deleteProduct(product.id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+  <!-- Add/Edit Modal -->
+  <div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form @submit.prevent="saveProduct">
+          <div class="modal-header">
+            <h5 class="modal-title">[[ modalTitle ]]</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" v-model="selectedProduct.name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-control" v-model="selectedProduct.category" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Price</label>
+              <input type="number" class="form-control" v-model="selectedProduct.price" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Image</label>
+              <input type="file" class="form-control" @change="onFileChange">
+              <div v-if="selectedProduct.image && !file" class="mt-2">
+                <img :src="'/static/uploads/' + selectedProduct.image" width="100" class="img-thumbnail">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn" style="background:#ff69b4; color:white;">Save</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+    delimiters: ['[[', ']]'],
+    setup() {
+        const products = ref({{ products|tojson|safe }});
+        const selectedProduct = ref({});
+        const modalTitle = ref('Add Product');
+        const file = ref(null);
+
+        const showAddModal = () => {
+            selectedProduct.value = {};
+            file.value = null;
+            modalTitle.value = "Add Product";
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        };
+
+        const showEditModal = (product) => {
+            selectedProduct.value = {...product};
+            file.value = null;
+            modalTitle.value = "Edit Product";
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        };
+
+        const onFileChange = (event) => {
+            file.value = event.target.files[0];
+        };
+
+        const saveProduct = () => {
+            const formData = new FormData();
+            formData.append('name', selectedProduct.value.name);
+            formData.append('category', selectedProduct.value.category);
+            formData.append('price', selectedProduct.value.price);
+
+            if (file.value) formData.append('image', file.value);
+            if (selectedProduct.value.id) formData.append('current_image', selectedProduct.value.image || '');
+
+            const url = selectedProduct.value.id ? '/products/edit/' + selectedProduct.value.id : '/products/add';
+
+            fetch(url, { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire('Success', data.message, 'success');
+                        if (!selectedProduct.value.id) products.value.push(data.product);
+                        else {
+                            const index = products.value.findIndex(p => p.id === selectedProduct.value.id);
+                            if (index !== -1) products.value[index] = { ...selectedProduct.value, image: data.product.image };
+                        }
+                        selectedProduct.value = {};
+                        file.value = null;
+                        bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+                    }
+                });
+        };
+
+        const deleteProduct = (id) => {
+            Swal.fire({
+                title: 'Are you sure?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete!',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('/products/delete/' + id, { method: 'POST' })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                Swal.fire('Deleted!', data.message, 'success');
+                                products.value = products.value.filter(p => p.id !== id);
+                            }
+                        });
+                }
+            });
+        };
+
+        return { products, selectedProduct, modalTitle, file, showAddModal, showEditModal, onFileChange, saveProduct, deleteProduct };
+    }
+}).mount('#app_product');
+</script>
+
+</body>
+</html>

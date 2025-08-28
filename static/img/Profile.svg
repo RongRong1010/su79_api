@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Background Circle -->
+  <circle cx="60" cy="60" r="60" fill="#ffe6f0"></circle>
+  <!-- Head -->
+  <circle cx="60" cy="40" r="20" fill="#ffb6c1"></circle>
+  <!-- Body -->
+  <path d="M40,80 Q60,100 80,80 Q85,105 35,105 Z" fill="#ff69b4"></path>
+  <!-- Smile -->
+  <path d="M50,42 Q60,52 70,42" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"></path>
+  <!-- Eyes -->
+  <circle cx="53" cy="38" r="2" fill="#fff"></circle>
+  <circle cx="67" cy="38" r="2" fill="#fff"></circle>
+</svg>

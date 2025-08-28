@@ -1,0 +1,94 @@
+{% extends "master.html" %}
+{% block main_content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center" style="color:#ff4fa0; font-weight:700;">🛒 Your Cart</h2>
+
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-md-8">
+            <div class="card mb-3" v-for="(item, index) in cart_list" :key="item.id"
+                 style="border-radius:15px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.1); border:1px solid #ffe3ec;">
+                <div class="row no-gutters align-items-center">
+
+                    <!-- Image -->
+                    <div class="col-md-3 text-center p-3" style="background:#fff0f6;">
+                        <img :src="'/static/uploads/' + item.image"
+                             :alt="item.title"
+                             class="img-fluid"
+                             style="max-height:150px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="col-md-6">
+                        <div class="card-body">
+                            <h5 class="card-title" style="font-weight:600; color:#d6336c;">[[ item.title ]]</h5>
+                            <p class="card-text mb-1" style="font-size:0.9rem; color:#666;">
+                                <small>Category: [[ item.category ]]</small>
+                            </p>
+                            <p class="card-text mb-1" style="font-size:0.9rem; color:#444;">
+                                [[ item.description ]]
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="col-md-3 text-center">
+                        <div class="card-body">
+                            <div class="input-group mb-2" style="max-width:120px; margin:auto;">
+                                <div class="input-group-prepend">
+                                    <button class="btn btn-outline-pink" type="button"
+                                            @click="decreaseQty(item, index)" style="border-color:#ff4fa0; color:#ff4fa0;">-</button>
+                                </div>
+                                <input type="text" class="form-control text-center" v-model="item.qty" readonly>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-pink" type="button"
+                                            @click="increaseQty(item)" style="border-color:#ff4fa0; color:#ff4fa0;">+</button>
+                                </div>
+                            </div>
+                            <button @click="removeCartItem(index)"
+                                    style="background:#ff4fa0; border:none; padding:6px 14px; border-radius:8px;
+                                           color:#fff; font-weight:500; cursor:pointer;">
+                                ❌ Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-md-4" v-if="cart_list.length > 0">
+            <div class="card shadow-sm border-0" style="border-radius:15px;">
+                <div class="card-header text-white text-center" style="background:linear-gradient(90deg,#ff85a1,#ff4fa0);">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group mb-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Subtotal</span>
+                            <strong>$[[ subtotal ]]</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Shipping</span>
+                            <strong>$[[ shipping ]]</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Tax</span>
+                            <strong>$[[ tax ]]</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+                            <span class="fw-bold">Total</span>
+                            <strong class="text-danger">$[[ total ]]</strong>
+                        </li>
+                    </ul>
+                    <button @click="checkout"
+                            style="width:100%; padding:14px; border:none; border-radius:10px; font-weight:600; font-size:1.1rem;
+                                   background:linear-gradient(90deg,#ff85a1,#ff4fa0); color:#fff; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                        Proceed to Checkout 💖
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
